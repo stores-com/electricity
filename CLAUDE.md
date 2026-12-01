@@ -55,7 +55,7 @@ npx eslint lib/index.js
 
 **Warmup Worker (`lib/worker.js`)**
 - Started by `static()` when `options.warmup` is enabled, and knows nothing about the cache
-- Walks the asset directory, processes each regular file, and posts `{ file, urlPath }` or `{ error }` back to the middleware, which decides what to cache
+- Lists the asset directory and posts `{ total }`, processes each regular file and posts `{ file, urlPath }` or `{ error }`, then posts `{ done }`; the middleware decides what to cache and counts progress
 - Failures are reported with `console.warn` and serving continues
 
 **File Processing Pipeline**
@@ -96,7 +96,7 @@ Tests use `node:test`. `test/index.js` covers:
 - Error handling
 - Watch mode functionality
 
-`test/warmup.js` covers cache warming: output parity with lazy processing, opting out, Sass partials, symlinked directories, failure reporting, and uncloneable options.
+`test/warmup.js` covers cache warming: output parity with lazy processing, opting out, progress reporting, Sass partials, symlinked directories, failure reporting, and uncloneable options.
 
 Test fixtures are in `test/public/` with subdirectories for different asset types. Warmup tests build their own fixtures in temporary directories.
 
@@ -110,7 +110,7 @@ The middleware accepts these options:
 - `sass`: Sass compilation options (`style` defaults to `'compressed'`)
 - `snockets`: Snockets concatenation options
 - `uglifyjs`: UglifyJS minification options (enabled by default)
-- `warmup`: Enable/disable cache warming on a worker thread (default: true)
+- `warmup`: Enable/disable cache warming on a worker thread (default: true). The middleware's `warmup` object holds `{ ended, processed, started, total }`, updated as each file arrives; the worker lists every file first so the total is known
 - `watch.enabled`: Enable file watching for development
 
 The options are copied to the warmup worker with structured cloning, so they must not contain functions when warming is enabled.
