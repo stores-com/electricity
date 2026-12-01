@@ -257,7 +257,7 @@ test('warmup', async (t) => {
         const root = directory(t, { 'main.js': 'globalThis.answer = 1;' });
         const warnings = t.mock.method(console, 'warn', () => {});
         const middleware = electricity.static(root, {
-            babel: { plugins: [() => ({ visitor: {} })] },
+            sass: { importers: [{ findFileUrl: () => null }] },
             hashify: false
         });
 

@@ -6,6 +6,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [5.0.0] - 2026-12-01
+### Changed
+- esbuild transforms JSX and minifies JavaScript, replacing Babel and UglifyJS. Processing a site's scripts takes about a seventh of the time (52 seconds to 8 on one site with 78 scripts, 38 to 4 on another), with output about 3% larger after gzip. Every script's content hash changes once.
+
+### Removed
+- The `babel` and `uglifyjs` options, and the `@babel/core`, `@babel/preset-react` and `uglify-js` dependencies. To upgrade, delete any `babel` or `uglifyjs` option you pass, replace `uglifyjs: { enabled: false }` with `esbuild: { minify: false }`, and pass other [esbuild transform options](https://esbuild.github.io/api/#transform) as `esbuild`.
+
 ## [4.2.0] - 2026-12-01
 ### Added
 - `warmup` on the middleware reports cache warming progress as `{ ended, processed, started, total }`, so a health check can hold traffic until every file is cached. `started` and `ended` are milliseconds since the epoch, and `ended` is unset until the worker finishes.
