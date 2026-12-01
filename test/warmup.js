@@ -172,6 +172,21 @@ test('warmup', async (t) => {
         assert.strictEqual(request(middleware, '/robots.txt').content.toString(), 'lazy');
     });
 
+    t.test('should start the worker after the delay', async (t) => {
+        const root = directory(t, { 'robots.txt': 'warm' });
+        const worker = warmup(t);
+        const middleware = electricity.static(root, { hashify: false, warmup: { delay: 50 } });
+
+        assert.strictEqual(worker.started(), false);
+
+        await new Promise(resolve => setTimeout(resolve, 100));
+        await worker.finished();
+
+        withoutReads(t, root, () => {
+            assert.strictEqual(request(middleware, '/robots.txt').content.toString(), 'warm');
+        });
+    });
+
     t.test('should serve a symlinked directory when it is requested', async (t) => {
         const root = directory(t, { 'shared/logo.txt': 'shared asset' });
         fs.symlinkSync(path.join(root, 'shared'), path.join(root, 'linked'), 'dir');

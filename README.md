@@ -36,6 +36,16 @@ Electricity processes your static files on a worker thread as soon as the middle
 
 A file the worker can't process is reported with `console.warn` and warming continues with the rest.
 
+To start the worker later, so it doesn't compete with the first requests for CPU, pass a delay in milliseconds:
+
+```javascript
+app.use(electricity.static('public', {
+    warmup: {
+        delay: 60000
+    }
+}));
+```
+
 To process files only when they are requested:
 
 ```javascript
@@ -133,7 +143,9 @@ var options = {
     uglifyjs: { // Object passed straight to uglify-js options: https://github.com/mishoo/UglifyJS#minify-options
         enabled: false // Do not minify Javascript
     },
-    warmup: false // Process files only when they are requested
+    warmup: {
+        delay: 60000 // Start warming the cache a minute after the middleware is created
+    }
 };
 ```
 
