@@ -42,13 +42,13 @@ The middleware's `warmup` object reports how far the worker has got, so a health
 const assets = electricity.static('public');
 
 app.get('/ready', (req, res) => {
-    // { eta: 12000, percent: 40, processed: 85, started: 1764612000000, total: 212 }
+    // { processed: 85, started: 1764612000000, total: 212 }
     res.status(assets.warmup.ended ? 200 : 503).send(assets.warmup);
 });
 app.use(assets);
 ```
 
-It is updated as each file arrives, `started` and `ended` are milliseconds since the epoch, and `ended` is unset until every file is cached. `eta` is in milliseconds.
+It is updated as each file arrives, `started` and `ended` are milliseconds since the epoch, and `ended` is unset until every file is cached.
 
 To process files only when they are requested:
 

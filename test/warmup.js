@@ -184,14 +184,14 @@ test('warmup', async (t) => {
         const started = middleware.warmup.started;
 
         assert.ok(started <= Date.now());
-        assert.deepStrictEqual(middleware.warmup, { ended: undefined, eta: 0, percent: 0, processed: 0, started, total: 0 });
+        assert.deepStrictEqual(middleware.warmup, { ended: undefined, processed: 0, started, total: 0 });
 
         await worker.finished();
 
         const ended = middleware.warmup.ended;
 
         assert.ok(ended >= started);
-        assert.deepStrictEqual(middleware.warmup, { ended, eta: 0, percent: 100, processed: 2, started, total: 2 });
+        assert.deepStrictEqual(middleware.warmup, { ended, processed: 2, started, total: 2 });
 
         withoutReads(t, root, () => {
             assert.match(request(middleware, '/main.css').content, /color:green/);

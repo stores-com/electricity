@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [4.2.0] - 2026-12-01
 ### Added
-- `warmup` on the middleware reports cache warming progress as `{ ended, eta, percent, processed, started, total }`, so a health check can hold traffic until every file is cached. `started` and `ended` are milliseconds since the epoch, `ended` is unset until the worker finishes, and `eta` is in milliseconds.
+- `warmup` on the middleware reports cache warming progress as `{ ended, processed, started, total }`, so a health check can hold traffic until every file is cached. `started` and `ended` are milliseconds since the epoch, and `ended` is unset until the worker finishes.
 
 ## [4.1.1] - 2026-10-23
 ### Fixed
