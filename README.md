@@ -36,20 +36,19 @@ Electricity processes your static files on a worker thread as soon as the middle
 
 A file the worker can't process is reported with `console.warn` and warming continues with the rest.
 
-The middleware's `warmup()` function reports how far the worker has got, so a health check can hold traffic until the cache is warm:
+The middleware's `warmup` object reports how far the worker has got, so a health check can hold traffic until the cache is warm:
 
 ```javascript
 const assets = electricity.static('public');
 
 app.get('/ready', (req, res) => {
-    const warmup = assets.warmup(); // { done: false, eta: 12000, percent: 40, processed: 85, total: 212 }
-
-    res.status(warmup.done ? 200 : 503).send(warmup);
+    // { done: false, eta: 12000, percent: 40, processed: 85, total: 212 }
+    res.status(assets.warmup.done ? 200 : 503).send(assets.warmup);
 });
 app.use(assets);
 ```
 
-`eta` is in milliseconds and assumes the remaining files take as long as the processed ones did on average. Sass files usually take longest, so treat it as an estimate.
+It is updated as each file arrives. `eta` is in milliseconds and assumes the remaining files take as long as the processed ones did on average. Sass files usually take longest, so treat it as an estimate.
 
 To process files only when they are requested:
 

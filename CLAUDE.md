@@ -110,7 +110,7 @@ The middleware accepts these options:
 - `sass`: Sass compilation options (`style` defaults to `'compressed'`)
 - `snockets`: Snockets concatenation options
 - `uglifyjs`: UglifyJS minification options (enabled by default)
-- `warmup`: Enable/disable cache warming on a worker thread (default: true). The middleware's `warmup()` returns `{ done, eta, percent, processed, total }`; the worker lists every file first so the total is known
+- `warmup`: Enable/disable cache warming on a worker thread (default: true). The middleware's `warmup` object holds `{ done, eta, percent, processed, total }`, updated as each file arrives; the worker lists every file first so the total is known
 - `watch.enabled`: Enable file watching for development
 
 The options are copied to the warmup worker with structured cloning, so they must not contain functions when warming is enabled.

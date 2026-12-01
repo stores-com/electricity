@@ -181,11 +181,11 @@ test('warmup', async (t) => {
         const worker = warmup(t);
         const middleware = electricity.static(root, { hashify: false });
 
-        assert.deepStrictEqual(middleware.warmup(), { done: false, eta: 0, percent: 0, processed: 0, total: 0 });
+        assert.deepStrictEqual(middleware.warmup, { done: false, eta: 0, percent: 0, processed: 0, total: 0 });
 
         await worker.finished();
 
-        assert.deepStrictEqual(middleware.warmup(), { done: true, eta: 0, percent: 100, processed: 2, total: 2 });
+        assert.deepStrictEqual(middleware.warmup, { done: true, eta: 0, percent: 100, processed: 2, total: 2 });
 
         withoutReads(t, root, () => {
             assert.match(request(middleware, '/main.css').content, /color:green/);
@@ -193,7 +193,7 @@ test('warmup', async (t) => {
     });
 
     t.test('should be done without a worker', async () => {
-        assert.strictEqual(electricity.static(__dirname, { warmup: false }).warmup().done, true);
+        assert.strictEqual(electricity.static(__dirname, { warmup: false }).warmup.done, true);
     });
 
     t.test('should serve a symlinked directory when it is requested', async (t) => {
@@ -257,7 +257,7 @@ test('warmup', async (t) => {
 
         assert.strictEqual(warnings.mock.callCount(), 1);
         assert.match(warnings.mock.calls[0].arguments[0], /cache warming/);
-        assert.strictEqual(middleware.warmup().done, true);
+        assert.strictEqual(middleware.warmup.done, true);
         assert.match(request(middleware, '/main.js').content, /globalThis\.answer=1/);
     });
 
