@@ -181,11 +181,14 @@ test('warmup', async (t) => {
         const worker = warmup(t);
         const middleware = electricity.static(root, { hashify: false });
 
-        assert.deepStrictEqual(middleware.warmup, { done: false, eta: 0, percent: 0, processed: 0, total: 0 });
+        const started = middleware.warmup.started;
+
+        assert.ok(started <= Date.now());
+        assert.deepStrictEqual(middleware.warmup, { done: false, eta: 0, percent: 0, processed: 0, started, total: 0 });
 
         await worker.finished();
 
-        assert.deepStrictEqual(middleware.warmup, { done: true, eta: 0, percent: 100, processed: 2, total: 2 });
+        assert.deepStrictEqual(middleware.warmup, { done: true, eta: 0, percent: 100, processed: 2, started, total: 2 });
 
         withoutReads(t, root, () => {
             assert.match(request(middleware, '/main.css').content, /color:green/);

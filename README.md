@@ -42,13 +42,13 @@ The middleware's `warmup` object reports how far the worker has got, so a health
 const assets = electricity.static('public');
 
 app.get('/ready', (req, res) => {
-    // { done: false, eta: 12000, percent: 40, processed: 85, total: 212 }
+    // { done: false, eta: 12000, percent: 40, processed: 85, started: 1764612000000, total: 212 }
     res.status(assets.warmup.done ? 200 : 503).send(assets.warmup);
 });
 app.use(assets);
 ```
 
-It is updated as each file arrives. `eta` is in milliseconds and assumes the remaining files take as long as the processed ones did on average. Sass files usually take longest, so treat it as an estimate.
+It is updated as each file arrives, and `started` is when the worker started, in milliseconds since the epoch. `eta` is in milliseconds and assumes the remaining files take as long as the processed ones did on average. Sass files usually take longest, so treat it as an estimate.
 
 To process files only when they are requested:
 
