@@ -96,7 +96,7 @@ Tests use `node:test`. `test/index.js` covers:
 - Error handling
 - Watch mode functionality
 
-`test/warmup.js` covers cache warming: output parity with lazy processing, opting out, Sass partials, symlinked directories, failure reporting, and uncloneable options.
+`test/warmup.js` covers cache warming: output parity with lazy processing, opting out, the `warm` property, Sass partials, symlinked directories, failure reporting, and uncloneable options.
 
 Test fixtures are in `test/public/` with subdirectories for different asset types. Warmup tests build their own fixtures in temporary directories.
 
@@ -110,7 +110,7 @@ The middleware accepts these options:
 - `sass`: Sass compilation options (`style` defaults to `'compressed'`)
 - `snockets`: Snockets concatenation options
 - `uglifyjs`: UglifyJS minification options (enabled by default)
-- `warmup`: Enable/disable cache warming on a worker thread (default: true)
+- `warmup`: Enable/disable cache warming on a worker thread (default: true). The middleware's `warm` property is true once the worker has cached every file, or when there is no worker
 - `watch.enabled`: Enable file watching for development
 
 The options are copied to the warmup worker with structured cloning, so they must not contain functions when warming is enabled.

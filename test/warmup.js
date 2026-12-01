@@ -172,6 +172,26 @@ test('warmup', async (t) => {
         assert.strictEqual(request(middleware, '/robots.txt').content.toString(), 'lazy');
     });
 
+    t.test('should be warm once the worker has cached every file', async (t) => {
+        const root = directory(t, { 'main.scss': 'body { color: green; }', 'robots.txt': 'warm' });
+        const worker = warmup(t);
+        const middleware = electricity.static(root, { hashify: false });
+
+        assert.strictEqual(middleware.warm, false);
+
+        await worker.finished();
+
+        assert.strictEqual(middleware.warm, true);
+
+        withoutReads(t, root, () => {
+            assert.match(request(middleware, '/main.css').content, /color:green/);
+        });
+    });
+
+    t.test('should be warm without a worker', async () => {
+        assert.strictEqual(electricity.static(__dirname, { warmup: false }).warm, true);
+    });
+
     t.test('should serve a symlinked directory when it is requested', async (t) => {
         const root = directory(t, { 'shared/logo.txt': 'shared asset' });
         fs.symlinkSync(path.join(root, 'shared'), path.join(root, 'linked'), 'dir');
@@ -233,6 +253,7 @@ test('warmup', async (t) => {
 
         assert.strictEqual(warnings.mock.callCount(), 1);
         assert.match(warnings.mock.calls[0].arguments[0], /cache warming/);
+        assert.strictEqual(middleware.warm, true);
         assert.match(request(middleware, '/main.js').content, /globalThis\.answer=1/);
     });
 

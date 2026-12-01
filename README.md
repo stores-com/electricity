@@ -36,6 +36,15 @@ Electricity processes your static files on a worker thread as soon as the middle
 
 A file the worker can't process is reported with `console.warn` and warming continues with the rest.
 
+The middleware's `warm` property is `true` once the worker has cached every file (or when warming is off), so a health check can wait for it:
+
+```javascript
+const assets = electricity.static('public');
+
+app.get('/ready', (req, res) => res.sendStatus(assets.warm ? 200 : 503));
+app.use(assets);
+```
+
 To process files only when they are requested:
 
 ```javascript
