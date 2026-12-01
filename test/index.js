@@ -84,24 +84,23 @@ test('electricity.static', { concurrency: true }, async (t) => {
         });
     });
 
-    t.test('babel', async (t) => {
-        t.test('preset-react', { concurrency: true }, async (t) => {
+    t.test('jsx', async (t) => {
+        t.test('react', { concurrency: true }, async (t) => {
             t.test('should transform JSX files', async () => {
                 await new Promise((resolve) => {
                     const middleware = electricity.static('test/public', {
-                        babel: {},
-                        uglifyjs: { enabled: false },
+                        esbuild: { minify: false },
                         warmup: false
                     });
 
                     const req = {
                         method: 'GET',
-                        path: '/scripts/babel/preset-react.js'
+                        path: '/scripts/jsx/preset-react.js'
                     };
 
                     const res = {
                         redirect: (path) => {
-                            assert.strictEqual(path, '/scripts/babel/preset-react-50e821151e36c4b7e5c9b831e291df4aa1fb3164.js');
+                            assert.strictEqual(path, '/scripts/jsx/preset-react-aa17c3941f44151b6d7a18bc0bb2407ed6cfceec.js');
 
                             const req = {
                                 get: () => {},
@@ -111,7 +110,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                             const res = {
                                 send: (body) => {
-                                    assert.strictEqual(body, 'React.render(/*#__PURE__*/React.createElement("h1", null, "Hello World"), document.body);');
+                                    assert.strictEqual(body, 'React.render(\n  /* @__PURE__ */ React.createElement("h1", null, "Hello World"),\n  document.body\n);\n');
                                     resolve();
                                 },
                                 set: () => {}
@@ -145,12 +144,12 @@ test('electricity.static', { concurrency: true }, async (t) => {
                         const req = {
                             get: () => {},
                             method: 'GET',
-                            path: '/scripts/babel/invalid-50c332596d0947cd2cc8d126317bbbde753182d2.js'
+                            path: '/scripts/jsx/invalid-50c332596d0947cd2cc8d126317bbbde753182d2.js'
                         };
 
                         const res = {
                             send: (body) => {
-                                fs.readFile('test/public/scripts/babel/invalid.js', (err, expected) => {
+                                fs.readFile('test/public/scripts/jsx/invalid.js', (err, expected) => {
                                     assert.ifError(err);
                                     assert.strictEqual(body, expected.toString());
                                     resolve();
@@ -930,8 +929,8 @@ test('electricity.static', { concurrency: true }, async (t) => {
                     snockets: {
                         async: true
                     },
-                    uglifyjs: {
-                        enabled: false
+                    esbuild: {
+                        minify: false
                     },
                     warmup: false
                 });
@@ -943,7 +942,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                 const res = {
                     redirect: (path) => {
-                        assert.strictEqual(path, '/scripts/snockets/main-07bf096ceb205e7ed26ff09542642cd27d4140e4.js');
+                        assert.strictEqual(path, '/scripts/snockets/main-31b6bfb7c29f20e7377bc39f43e6d2293343b1a3.js');
 
                         const req = {
                             get: () => {},
@@ -986,7 +985,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
             t.test('should return file without concatenation on an error', async () => {
                 await new Promise((resolve) => {
                     const middleware = electricity.static('test/public', {
-                        uglifyjs: { enabled: false },
+                        esbuild: { minify: false },
                         warmup: false,
                         watch: { enabled: true }
                     });
@@ -994,16 +993,13 @@ test('electricity.static', { concurrency: true }, async (t) => {
                     const req = {
                         get: () => {},
                         method: 'GET',
-                        path: '/scripts/snockets/invalid-71f16629fe6cf3e982d38e87ab81c421e4956c8d.js'
+                        path: '/scripts/snockets/invalid-d263f135e5c8e6d1f2142802c0f448c59981362c.js'
                     };
 
                     const res = {
                         send: (body) => {
-                            fs.readFile('test/public/scripts/snockets/invalid.js', (err, expected) => {
-                                assert.ifError(err);
-                                assert.strictEqual(body, expected.toString());
-                                resolve();
-                            });
+                            assert.strictEqual(body, 'console.log("invalid");\n');
+                            resolve();
                         },
                         set: () => {}
                     };
@@ -1032,19 +1028,19 @@ test('electricity.static', { concurrency: true }, async (t) => {
         });
     });
 
-    t.test('uglifyjs', async (t) => {
-        t.test('should uglify files', async () => {
+    t.test('minify', async (t) => {
+        t.test('should minify files', async () => {
             await new Promise((resolve) => {
                 const middleware = electricity.static('test/public', { warmup: false });
 
                 const req = {
                     method: 'GET',
-                    path: '/scripts/uglifyjs/test.js'
+                    path: '/scripts/minify/add.js'
                 };
 
                 const res = {
                     redirect: (path) => {
-                        assert.strictEqual(path, '/scripts/uglifyjs/test-bd0e73d5c4845f2f4c39219ae7e4248d122f0c5c.js');
+                        assert.strictEqual(path, '/scripts/minify/add-23a8e1f76d33925892fdb02630005abe308d48e6.js');
 
                         const req = {
                             get: () => {},
@@ -1054,7 +1050,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                         const res = {
                             send: (body) => {
-                                fs.readFile('test/public/scripts/uglifyjs/test-expected.js', (err, expected) => {
+                                fs.readFile('test/public/scripts/minify/add-expected.js', (err, expected) => {
                                     assert.ifError(err);
                                     assert.strictEqual(body, expected.toString());
                                     resolve();
@@ -1159,7 +1155,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
         t.test('should watch for CSS file changes', { timeout: 3000 }, async () => {
             await new Promise((resolve) => {
                 const middleware = electricity.static('test/public', {
-                    uglifyjs: { enabled: false },
+                    esbuild: { minify: false },
                     warmup: false,
                     watch: { enabled: true }
                 });
@@ -1240,7 +1236,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
         t.test('should handle CSS file deletions', { timeout: 3000 }, async () => {
             await new Promise((resolve) => {
                 const middleware = electricity.static('test/public', {
-                    uglifyjs: { enabled: false },
+                    esbuild: { minify: false },
                     warmup: false,
                     watch: { enabled: true }
                 });
@@ -1299,7 +1295,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
         t.test('should watch for JavaScript file changes', { timeout: 3000 }, async () => {
             await new Promise((resolve) => {
                 const middleware = electricity.static('test/public', {
-                    uglifyjs: { enabled: false },
+                    esbuild: { minify: false },
                     warmup: false,
                     watch: { enabled: true }
                 });
@@ -1315,7 +1311,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                                 const res = {
                                     redirect: (path) => {
-                                        assert.strictEqual(path, '/watch/main-37b45fa05d53a2f9c3677706b4bdf396e5e7547a.js');
+                                        assert.strictEqual(path, '/watch/main-b5e26b2386f5592830d5431cee3ac2e826934a46.js');
 
                                         const req = {
                                             get: () => {},
@@ -1325,7 +1321,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                                         const res = {
                                             send: (body) => {
-                                                assert.strictEqual(body.toString(), 'console.log(\'foo\');\n//= require 2.js\n//= require 1.js');
+                                                assert.strictEqual(body.toString(), 'console.log("foo");\n');
 
                                                 fse.outputFile('test/public/watch/2.js', 'console.log(\'bar\');', () => {
                                                     setTimeout(() => {
@@ -1336,7 +1332,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                                                         const res = {
                                                             redirect: (path) => {
-                                                                assert.strictEqual(path, '/watch/main-d6801be8ba05661e643b005280a2218a857866ab.js');
+                                                                assert.strictEqual(path, '/watch/main-a46779d6cd6d3176cfae59560b1855ed11b5ad3f.js');
 
                                                                 const req = {
                                                                     get: () => {},
@@ -1346,7 +1342,7 @@ test('electricity.static', { concurrency: true }, async (t) => {
 
                                                                 const res = {
                                                                     send: (body) => {
-                                                                        assert.strictEqual(body.toString(), 'console.log(\'bar\');\n//= require 2.js\n//= require 1.js');
+                                                                        assert.strictEqual(body.toString(), 'console.log("bar");\n');
                                                                         resolve();
                                                                     },
                                                                     set: () => {}
