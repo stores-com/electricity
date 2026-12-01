@@ -48,7 +48,7 @@ app.get('/ready', (req, res) => {
 app.use(assets);
 ```
 
-It is updated as each file arrives, `started` and `ended` are milliseconds since the epoch, and `ended` is unset until every file is cached. `eta` is in milliseconds and assumes the remaining files take as long as the processed ones did on average. Sass files usually take longest, so treat it as an estimate.
+It is updated as each file arrives, `started` and `ended` are milliseconds since the epoch, and `ended` is unset until every file is cached. `eta` is in milliseconds.
 
 To process files only when they are requested:
 
