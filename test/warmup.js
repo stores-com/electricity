@@ -172,24 +172,28 @@ test('warmup', async (t) => {
         assert.strictEqual(request(middleware, '/robots.txt').content.toString(), 'lazy');
     });
 
-    t.test('should be warm once the worker has cached every file', async (t) => {
-        const root = directory(t, { 'main.scss': 'body { color: green; }', 'robots.txt': 'warm' });
+    t.test('should report its progress until every file is cached', async (t) => {
+        const root = directory(t, {
+            'main.scss': 'body { color: green; }',
+            'robots.txt': 'warm',
+            'styles/_partial.scss': '$unused: 1;'
+        });
         const worker = warmup(t);
         const middleware = electricity.static(root, { hashify: false });
 
-        assert.strictEqual(middleware.warm, false);
+        assert.deepStrictEqual(middleware.warmup(), { done: false, eta: 0, percent: 0, processed: 0, total: 0 });
 
         await worker.finished();
 
-        assert.strictEqual(middleware.warm, true);
+        assert.deepStrictEqual(middleware.warmup(), { done: true, eta: 0, percent: 100, processed: 2, total: 2 });
 
         withoutReads(t, root, () => {
             assert.match(request(middleware, '/main.css').content, /color:green/);
         });
     });
 
-    t.test('should be warm without a worker', async () => {
-        assert.strictEqual(electricity.static(__dirname, { warmup: false }).warm, true);
+    t.test('should be done without a worker', async () => {
+        assert.strictEqual(electricity.static(__dirname, { warmup: false }).warmup().done, true);
     });
 
     t.test('should serve a symlinked directory when it is requested', async (t) => {
@@ -253,7 +257,7 @@ test('warmup', async (t) => {
 
         assert.strictEqual(warnings.mock.callCount(), 1);
         assert.match(warnings.mock.calls[0].arguments[0], /cache warming/);
-        assert.strictEqual(middleware.warm, true);
+        assert.strictEqual(middleware.warmup().done, true);
         assert.match(request(middleware, '/main.js').content, /globalThis\.answer=1/);
     });
 
